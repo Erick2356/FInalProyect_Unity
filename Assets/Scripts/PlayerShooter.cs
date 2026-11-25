@@ -71,6 +71,8 @@ public class PlayerShooter : MonoBehaviour
 
             Obstacle obstacle = hitCollider.GetComponentInParent<Obstacle>();
             if (obstacle != null) obstacle.TakeHit();
+            Enemy enemy = hitCollider.GetComponentInParent<Enemy>();
+            if (enemy != null) enemy.TakeHit();
         }
 
         StopAllCoroutines();

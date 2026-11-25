@@ -22,6 +22,8 @@ public class Obstacle : MonoBehaviour
 
     private void DestroyObstacle()
     {
+        if (ScoreManager.Instance != null)
+            ScoreManager.Instance.AddPoints(points);
         if (destroyEffectPrefab != null)
         {
             GameObject fx = Instantiate(destroyEffectPrefab, transform.position, Quaternion.identity);
