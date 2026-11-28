@@ -20,11 +20,17 @@ public class Enemy : MonoBehaviour
     private bool isDead;
     private float nextAttackTime;
 
-    private void Start()
+    internal LevelManager Level { get; set; }
+    internal bool IsDead => isDead;
+
+    private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         animator = GetComponent<Animator>();
+    }
 
+    private void Start()
+    {
         GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
         if (playerObject != null)
         {
@@ -85,7 +91,7 @@ public class Enemy : MonoBehaviour
     private void Die()
     {
         isDead = true;
-        agent.isStopped = true;
+        if (agent.isOnNavMesh) agent.isStopped = true;
         agent.enabled = false;
         animator.SetTrigger("Die");
 
@@ -107,5 +113,6 @@ public class Enemy : MonoBehaviour
         }
 
         Destroy(gameObject, 4f);
+        if (Level != null) Level.ReportDeath(this);
     }
 }
