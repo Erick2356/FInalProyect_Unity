@@ -1,25 +1,20 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-[RequireComponent(typeof(Collider))]
+[RequireComponent(typeof(BoxCollider))]
 public sealed class LevelExit : MonoBehaviour
 {
-    [SerializeField] private string nextScenePath;
+    [SerializeField] private LevelManager level;
+    [SerializeField] private Collider goalSurface;
 
-    private bool isLoading;
-
-    private void OnTriggerEnter(Collider other)
+    private void OnTriggerStay(Collider other)
     {
-        if (isLoading || Time.timeScale == 0f || !other.CompareTag("Player"))
+        if (!isActiveAndEnabled || Time.timeScale == 0f || !other.CompareTag("Player") ||
+            !(other is CharacterController player) || !player.isGrounded)
             return;
 
-        if (!Application.CanStreamedLevelBeLoaded(nextScenePath))
-        {
-            Debug.LogError($"La escena de destino '{nextScenePath}' no está disponible en la compilación.", this);
-            return;
-        }
-
-        isLoading = true;
-        SceneManager.LoadScene(nextScenePath, LoadSceneMode.Single);
+        Vector3 feet = player.bounds.center;
+        feet.y = player.bounds.min.y + 0.2f;
+        if (goalSurface.Raycast(new Ray(feet, Vector3.down), out _, 0.45f))
+            level.TryCompleteAtExit(this);
     }
 }

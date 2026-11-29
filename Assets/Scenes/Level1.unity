@@ -6907,6 +6907,7 @@ MonoBehaviour:
   attackCooldown: 1
   deathClip: {fileID: 8300000, guid: 8ebcb6234d419344daa712ba65bb3798, type: 3}
   deathVolume: 1
+  requireLocalEngagement: 0
 --- !u!195 &870677658
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -9828,6 +9829,7 @@ MonoBehaviour:
   attackCooldown: 1
   deathClip: {fileID: 8300000, guid: 8ebcb6234d419344daa712ba65bb3798, type: 3}
   deathVolume: 1
+  requireLocalEngagement: 0
 --- !u!1001 &1157943566
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10041,6 +10043,7 @@ MonoBehaviour:
   attackCooldown: 1
   deathClip: {fileID: 8300000, guid: 8ebcb6234d419344daa712ba65bb3798, type: 3}
   deathVolume: 1
+  requireLocalEngagement: 0
 --- !u!195 &1204632211
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -15600,6 +15603,7 @@ MonoBehaviour:
   attackCooldown: 1
   deathClip: {fileID: 8300000, guid: 8ebcb6234d419344daa712ba65bb3798, type: 3}
   deathVolume: 1
+  requireLocalEngagement: 0
 --- !u!195 &1944725576
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -15718,6 +15722,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 223d3016030b1814bbf7d40248078963, type: 3}
+--- !u!64 &1947952328 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: -462019171073925259, guid: 223d3016030b1814bbf7d40248078963, type: 3}
+  m_PrefabInstance: {fileID: 1947952327}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1948262969
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15879,6 +15888,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelManager
   nextScenePath: Assets/Scenes/Level2.unity
   transitionDelay: 4
+  victoryEffect: {fileID: 0}
+  requiredExit: {fileID: 2000000004}
 --- !u!1001 &1982054439
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16092,7 +16103,7 @@ Transform:
   m_GameObject: {fileID: 2000000001}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 23.94, y: -34.75, z: 109.18}
+  m_LocalPosition: {x: 23.944141, y: -35.983864, z: 109.1782}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -16115,9 +16126,9 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 1
   m_ProvidesContacts: 0
-  m_Enabled: 0
+  m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 9, y: 2, z: 14}
+  m_Size: {x: 13.528581, y: 6.192894, z: 20.182745}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &2000000004
 MonoBehaviour:
@@ -16131,7 +16142,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b9d078fe5b6742c8933e494284b85f74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelExit
-  nextScenePath: Assets/Scenes/Level2.unity
+  level: {fileID: 1976769336}
+  goalSurface: {fileID: 1947952328}
 --- !u!1001 &2005653745
 PrefabInstance:
   m_ObjectHideFlags: 0

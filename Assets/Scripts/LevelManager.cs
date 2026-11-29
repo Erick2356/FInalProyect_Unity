@@ -9,6 +9,7 @@ public sealed class LevelManager : MonoBehaviour
     [SerializeField] private string nextScenePath;
     [SerializeField, Min(0f)] private float transitionDelay = 4f;
     [SerializeField] private GameObject victoryEffect;
+    [SerializeField] private LevelExit requiredExit;
 
     private readonly HashSet<Enemy> livingEnemies = new();
     private GameManager gameManager;
@@ -61,7 +62,18 @@ public sealed class LevelManager : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (completionResolved || !hasDefeatedEnemy || livingEnemies.Count > 0 || pendingEnemies > 0)
+        if (requiredExit == null) TryComplete();
+    }
+
+    internal void TryCompleteAtExit(LevelExit exit)
+    {
+        if (exit == requiredExit) TryComplete();
+    }
+
+    private void TryComplete()
+    {
+        if (gameManager == null || completionResolved || !hasDefeatedEnemy ||
+            livingEnemies.Count > 0 || pendingEnemies > 0)
             return;
 
         completionResolved = true;
