@@ -8,12 +8,15 @@ public sealed class LevelManager : MonoBehaviour
 {
     [SerializeField] private string nextScenePath;
     [SerializeField, Min(0f)] private float transitionDelay = 4f;
+    [SerializeField] private GameObject victoryEffect;
 
     private readonly HashSet<Enemy> livingEnemies = new();
     private GameManager gameManager;
     private int pendingEnemies;
     private bool hasDefeatedEnemy;
     private bool completionResolved;
+    public int LivingCount => livingEnemies.Count;
+    public int PendingCount => pendingEnemies;
 
     private void Start()
     {
@@ -64,7 +67,9 @@ public sealed class LevelManager : MonoBehaviour
         completionResolved = true;
         bool isFinalLevel = string.IsNullOrEmpty(nextScenePath);
         string message = isFinalLevel ? "¡VICTORIA FINAL!" : "¡NIVEL COMPLETADO!";
-        if (!gameManager.TryShowLevelResult(message) || isFinalLevel) return;
+        if (!gameManager.TryShowLevelResult(message)) return;
+        if (victoryEffect != null) victoryEffect.SetActive(true);
+        if (isFinalLevel) return;
 
         StartCoroutine(LoadNextLevel());
     }

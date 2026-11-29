@@ -11,6 +11,7 @@ public class Enemy : MonoBehaviour
     [SerializeField] private float attackCooldown = 1f;
     [SerializeField] private AudioClip deathClip;
     [SerializeField, Range(0f, 1f)] private float deathVolume = 1f;
+    [SerializeField] private bool requireLocalEngagement;
 
     private NavMeshAgent agent;
     private Animator animator;
@@ -19,6 +20,10 @@ public class Enemy : MonoBehaviour
     private int currentHits;
     private bool isDead;
     private float nextAttackTime;
+    private NavMeshPath localPath;
+    private Vector3 localDestination;
+    private float nextPathCheck;
+    private bool hasLocalPath;
 
     internal LevelManager Level { get; set; }
     internal bool IsDead => isDead;
@@ -27,6 +32,7 @@ public class Enemy : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         animator = GetComponent<Animator>();
+        if (requireLocalEngagement) localPath = new NavMeshPath();
     }
 
     private void Start()
@@ -44,8 +50,9 @@ public class Enemy : MonoBehaviour
         if (isDead || player == null || !agent.isOnNavMesh) return;
 
         float distance = Vector3.Distance(transform.position, player.position);
+        bool canPursue = distance <= detectionRange && (!requireLocalEngagement || HasLocalPath());
 
-        if (distance <= attackRange)
+        if (distance <= attackRange && (!requireLocalEngagement || canPursue && CanReachWithAttack()))
         {
             agent.isStopped = true;
             animator.SetBool("IsAttacking", true);
@@ -57,10 +64,10 @@ public class Enemy : MonoBehaviour
                 playerHealth.TakeDamage(attackDamage);
             }
         }
-        else if (distance <= detectionRange)
+        else if (canPursue)
         {
             agent.isStopped = false;
-            agent.SetDestination(player.position);
+            agent.SetDestination(requireLocalEngagement ? localDestination : player.position);
             animator.SetBool("IsAttacking", false);
         }
         else
@@ -68,6 +75,35 @@ public class Enemy : MonoBehaviour
             agent.isStopped = true;
             animator.SetBool("IsAttacking", false);
         }
+    }
+
+    private bool HasLocalPath()
+    {
+        if (Time.time < nextPathCheck) return hasLocalPath;
+
+        nextPathCheck = Time.time + 0.25f;
+        var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
+        hasLocalPath = NavMesh.SamplePosition(player.position, out NavMeshHit hit, 0.45f, filter)
+            && agent.CalculatePath(hit.position, localPath)
+            && localPath.status == NavMeshPathStatus.PathComplete;
+        if (hasLocalPath) localDestination = hit.position;
+        return hasLocalPath;
+    }
+
+    private bool CanReachWithAttack()
+    {
+        if (Mathf.Abs(player.position.y - transform.position.y) > 0.65f) return false;
+
+        Vector3 origin = transform.position + Vector3.up * 0.95f;
+        Vector3 offset = player.position + Vector3.up * 0.95f - origin;
+        foreach (RaycastHit hit in Physics.RaycastAll(origin, offset.normalized, offset.magnitude,
+                     Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            if (hit.transform.IsChildOf(player) || hit.collider.GetComponentInParent<Enemy>() != null)
+                continue;
+            return false;
+        }
+        return true;
     }
 
     private void LookAtPlayer()
